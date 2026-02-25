@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consentguard QA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <canvas id="matrix-bg"></canvas>
+    <div class="container">
+        <header>
+            <div class="header-actions">
+                <button id="theme-toggle" class="theme-toggle" title="Toggle Theme">
+                    🌙
+                </button>
+                {% if user %}
+                <div class="user-profile">
+                    <img src="{{ user.picture }}" alt="Profile" class="user-avatar" title="{{ user.email }}">
+                    <span class="user-name">{{ user.name }}</span>
+                    <a href="/logout" class="logout-btn" title="Logout">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                    </a>
+                </div>
+                {% else %}
+                <a href="/login" id="login-btn" class="login-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                            fill="#4285F4" />
+                        <path
+                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                            fill="#34A853" />
+                        <path
+                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                            fill="#FBBC05" />
+                        <path
+                            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                            fill="#EA4335" />
+                    </svg>
+                    Sign in with Google
+                </a>
+                {% endif %}
+            </div>
+            <h1>Consentguard</h1>
+            <p class="subtitle">Automated OneTrust Consent Testing</p>
+
+            <div class="header-controls">
+                <div class="mode-toggle-container">
+                    <span class="mode-label label-qa">✅ QA</span>
+                    <label class="switch">
+                        <input type="checkbox" id="app-mode-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                    <span class="mode-label label-imp">🚧 Implementation</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- QA Mode Container (Existing Functionality) -->
+            <div id="qa-mode-container">
+                <section class="scan-form">
+                    <div class="input-group">
+                        <label for="url">Website URL</label>
+                        <input type="url" id="url" placeholder="https://example.com" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="region">Region</label>
+                        <select id="region">
+                            <option value="US">United States (US)</option>
+                            <option value="EU">Europe (EU)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Action</label>
+                        <select id="action">
+                            <option value="accept_all">Accept All</option>
+                            <option value="reject_all">Reject All</option>
+                            <option value="targeting_only">Targeting Only</option>
+                            <option value="performance_only">Performance Only</option>
+                            <option value="functional_only">Functional Only</option>
+                        </select>
+                    </div>
+
+                    <button id="start-scan-btn">Start Scan</button>
+                </section>
+
+                <section id="results-area" class="results-area hidden">
+                    <h2>Scan Results</h2>
+                    <div id="loader" class="loader hidden">Scanning & Verifying Second Visit...</div>
+                    <div id="error-message" class="error-message hidden"></div>
+
+                    <div id="result-content" class="hidden">
+                        <div class="summary-card">
+                            <div class="status-item">
+                                <span class="label">OneTrust Detected:</span>
+                                <span id="onetrust-status" class="value">--</span>
+                            </div>
+
+                            <div class="status-item">
+                                <span class="label">Action Taken:</span>
+                                <span id="action-taken" class="value">--</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">Cookie Compliance:</span>
+                                <span id="compliance-status" class="value">--</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">GTM Container ID:</span>
+                                <span id="gtm-id" class="value">--</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">GA4 Measurement ID:</span>
+                                <span id="ga4-id" class="value">--</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">Banner Reappeared (2nd Visit):</span>
+                                <span id="banner-reappeared" class="value">--</span>
+                            </div>
+                        </div>
+
+                        <div class="details-grid">
+                            <!-- Cookies Card -->
+                            <div class="card">
+                                <h3>🍪 Cookies Captured (1st Visit)</h3>
+                                <ul id="cookie-list" class="scrollable-list"></ul>
+                            </div>
+
+                            <!-- 2nd Visit Cookies -->
+                            <div class="card">
+                                <h3>🍪 Cookies Retained (2nd Visit)</h3>
+                                <ul id="second-visit-cookie-list" class="scrollable-list"></ul>
+                            </div>
+
+                            <!-- Pixels Card (Simple View) -->
+                            <div id="pixel-card" class="card hidden">
+                                <h3>📡 Tracking Pixels</h3>
+                                <div id="pixel-list" class="scrollable-list"></div>
+                            </div>
+
+                            <!-- Omnibug Card (Detailed View) -->
+                            <div id="pixel-details-card" class="card hidden">
+                                <h3>🏷️ Omnibug / Tag Details</h3>
+                                <div id="pixel-details-list" class="pixel-list scrollable-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Implementation Mode Container (Placeholder) -->
+            <div id="implementation-mode-container" class="hidden">
+                <section class="implementation-placeholder">
+                    <h2>Implementation Mode</h2>
+                    <p>Features for implementation testing will appear here.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

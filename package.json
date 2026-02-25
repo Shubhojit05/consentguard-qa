@@ -1,0 +1,10 @@
+{
+  "name": "consentguard-qa",
+  "version": "1.0.0",
+  "description": "Consentguard QA application",
+  "scripts": {
+    "dev": "python app.py"
+  },
+  "author": "",
+  "license": "ISC"
+}
